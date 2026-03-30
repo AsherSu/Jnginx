@@ -1,0 +1,38 @@
+worker_threads: 4
+
+upstreams:
+  backend:
+    strategy: round_robin   # round_robin | least_conn | ip_hash
+    health_check_interval: 5000
+    servers:
+      - host: 127.0.0.1
+        port: 8081
+        weight: 1
+      - host: 127.0.0.1
+        port: 8082
+        weight: 2
+
+servers:
+  - listen: 80
+    server_name: _
+    locations:
+      - path: /api/
+        proxy_pass: backend
+        proxy_set_header:
+          X-Real-IP: $remote_addr
+          X-Forwarded-Proto: http
+      - path: /
+        root: /var/www/html
+        index: index.html
+        gzip: true
+
+  # HTTPS example (uncomment and adjust cert paths to enable)
+  # - listen: 443
+  #   server_name: example.com
+  #   ssl:
+  #     enabled: true
+  #     cert: /certs/server.crt
+  #     key: /certs/server.key
+  #   locations:
+  #     - path: /
+  #       proxy_pass: backend
