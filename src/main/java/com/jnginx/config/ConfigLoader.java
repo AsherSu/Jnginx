@@ -2,9 +2,9 @@ package com.jnginx.config;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.Yaml;
 import org.yaml.snakeyaml.constructor.Constructor;
-import org.yaml.snakeyaml.introspector.BeanAccess;
 
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -29,11 +29,12 @@ public class ConfigLoader {
     }
 
     private static Yaml buildYaml() {
-        Constructor constructor = new Constructor(JnginxConfig.class, new org.yaml.snakeyaml.LoaderOptions());
-        constructor.getPropertyUtils().setSkipMissingProperties(true);
-        constructor.getPropertyUtils().setBeanAccess(BeanAccess.FIELD);
-        Yaml yaml = new Yaml(constructor);
-        return yaml;
+        SnakeCasePropertyUtils propertyUtils = new SnakeCasePropertyUtils();
+        propertyUtils.setSkipMissingProperties(true);
+
+        Constructor constructor = new Constructor(JnginxConfig.class, new LoaderOptions());
+        constructor.setPropertyUtils(propertyUtils);
+        return new Yaml(constructor);
     }
 
     private static InputStream openStream(String path) throws IOException {
